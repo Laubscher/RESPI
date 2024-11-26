@@ -1,0 +1,17 @@
+grep -hA1 _A1 */*_RE.fa | sed "/--/"d  >> Inf_2024-2_A1.fasta
+grep -hA1 _A2 */*_RE.fa | sed "/--/"d  >> Inf_2024-2_A2.fasta
+grep -hA1 _A3 */*_RE.fa | sed "/--/"d  >> Inf_2024-2_A3.fasta
+grep -hA1 _A4 */*_RE.fa | sed "/--/"d  >> Inf_2024-2_A4.fasta
+grep -hA1 _A5 */*_RE.fa | sed "/--/"d  >> Inf_2024-2_A5.fasta
+grep -hA1 _A6 */*_RE.fa | sed "/--/"d  >> Inf_2024-2_A6.fasta
+grep -hA1 _A7 */*_RE.fa | sed "/--/"d  >> Inf_2024-2_A7.fasta
+grep -hA1 _A8 */*_RE.fa | sed "/--/"d  >> Inf_2024-2_A8.fasta
+
+grep -hA1 _B1 */*_RE.fa | sed "/--/"d  > Inf_2024-2_B1.fasta
+grep -hA1 _B2 */*_RE.fa | sed "/--/"d  > Inf_2024-2_B2.fasta
+grep -hA1 _B3 */*_RE.fa | sed "/--/"d  > Inf_2024-2_B3.fasta
+grep -hA1 _B4 */*_RE.fa | sed "/--/"d  > Inf_2024-2_B4.fasta
+grep -hA1 _B5 */*_RE.fa | sed "/--/"d  > Inf_2024-2_B5.fasta
+grep -hA1 _B6 */*_RE.fa | sed "/--/"d  > Inf_2024-2_B6.fasta
+grep -hA1 _B7 */*_RE.fa | sed "/--/"d  > Inf_2024-2_B7.fasta
+grep -hA1 _B8 */*_RE.fa | sed "/--/"d  > Inf_2024-2_B8.fasta
