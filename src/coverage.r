@@ -7,12 +7,13 @@ suppressPackageStartupMessages({
 
 args <- commandArgs(trailingOnly = TRUE)
 
-if (length(args) < 2) {
-  stop("Usage: coverage.r <combined_coverage.tsv> <output.pdf>")
+if (length(args) < 3) {
+  stop("Usage: coverage.r <combined_coverage.tsv> <output.pdf> <sample_name>")
 }
 
 input_file <- args[1]
 output_file <- args[2]
+sample_name <- args[3]
 
 cov <- read_tsv(
   input_file,
@@ -102,7 +103,7 @@ p <- ggplot(
   labs(
     x = "Genome position (nt)",
     y = "Depth",
-    title = "Influenza genome coverage"
+    title = paste(sample_name, "genome coverage")
   ) +
   theme_bw(base_size = 9) +
   theme(

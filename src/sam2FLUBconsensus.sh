@@ -30,25 +30,25 @@
 
   SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]:-$0}"; )" &> /dev/null && pwd 2> /dev/null; )";
   
-  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment1.fst | grep ">" | cut -f2 -d ">" >> B_segment1.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment2.fst | grep ">" | cut -f2 -d ">" >> B_segment2.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment3.fst | grep ">" | cut -f2 -d ">" >> B_segment3.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment4.fst | grep ">" | cut -f2 -d ">" >> B_segment4.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment5.fst | grep ">" | cut -f2 -d ">" >> B_segment5.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment6.fst | grep ">" | cut -f2 -d ">" >> B_segment6.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment7.fst | grep ">" | cut -f2 -d ">" >> B_segment7.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment8.fst | grep ">" | cut -f2 -d ">" >> B_segment8.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment1.fst | grep ">" | cut -f2 -d ">" > ${1}_B_segment1.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment2.fst | grep ">" | cut -f2 -d ">" > ${1}_B_segment2.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment3.fst | grep ">" | cut -f2 -d ">" > ${1}_B_segment3.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment4.fst | grep ">" | cut -f2 -d ">" > ${1}_B_segment4.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment5.fst | grep ">" | cut -f2 -d ">" > ${1}_B_segment5.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment6.fst | grep ">" | cut -f2 -d ">" > ${1}_B_segment6.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment7.fst | grep ">" | cut -f2 -d ">" > ${1}_B_segment7.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/B_segment8.fst | grep ">" | cut -f2 -d ">" > ${1}_B_segment8.AC
 
-  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B1 B_segment1.AC 3000
-  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B2 B_segment2.AC 3000
-  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B3 B_segment3.AC 3000
+  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B1 ${1}_B_segment1.AC 3000
+  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B2 ${1}_B_segment2.AC 3000
+  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B3 ${1}_B_segment3.AC 3000
 
-  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B4 B_segment4.AC 2500
-  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B5 B_segment5.AC 2500
-  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B6 B_segment6.AC 2500
+  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B4 ${1}_B_segment4.AC 2500
+  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B5 ${1}_B_segment5.AC 2500
+  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B6 ${1}_B_segment6.AC 2500
 
-  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B7 B_segment7.AC 2000
-  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B8 B_segment8.AC 2000
+  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B7 ${1}_B_segment7.AC 2000
+  python $SCRIPT_DIR/bam2consensus.py $(echo $1)_B8 ${1}_B_segment8.AC 2000
   
   python $SCRIPT_DIR/getBestAss.py $(echo $1)_B1.fasta > $(echo $1)_B1.fst
   python $SCRIPT_DIR/cropN.py $(echo $1)_B1.fst > $(echo $1).fa

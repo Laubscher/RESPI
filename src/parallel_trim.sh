@@ -5,21 +5,21 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 
 usage() {
-  echo "Usage: parallel_trim.sh <fastq_prefix> <cpu> [amplicon:true|false]"
-  echo "Example: parallel_trim.sh sample01 10 true"
+  echo "Usage: parallel_trim.sh <input.fastq> <output_prefix> <cpu> [amplicon:true|false]"
+  echo "Example: parallel_trim.sh /data/sample.fastq output/sample/sample 10 true"
 }
 
-if [ "$#" -lt 2 ]; then
+if [ "$#" -lt 3 ]; then
   usage >&2
   exit 1
 fi
 
-prefix="$1"
-cpu="$2"
-amplicon="${3:-true}"
+input_fastq="$1"
+output_prefix="$2"
+cpu="$3"
+amplicon="${4:-true}"
 
-input_fastq="${prefix}.fastq"
-output_fastq="${prefix}_tr.fastq"
+output_fastq="${output_prefix}_tr.fastq"
 
 if [ ! -f "$input_fastq" ]; then
   echo "Error: input FASTQ not found: $input_fastq" >&2
@@ -36,14 +36,7 @@ if [ "$amplicon" != "true" ] && [ "$amplicon" != "false" ]; then
   exit 1
 fi
 
-# With one CPU, run the normal trimming directly.
-if [ "$cpu" -eq 1 ]; then
-  bash "$SCRIPT_DIR/getReads.sh" "$prefix" 1 "$amplicon"
-  exit 0
-fi
-
-# Use at most one process per requested CPU.
-parts="$cpu"
+mkdir -p "$(dirname -- "$output_prefix")"
 
 # FASTQ files contain four lines per read.
 total_lines="$(wc -l < "$input_fastq")"
@@ -59,6 +52,7 @@ if [ $((total_lines % 4)) -ne 0 ]; then
 fi
 
 total_reads=$((total_lines / 4))
+parts="$cpu"
 
 # Do not create more chunks than reads.
 if [ "$parts" -gt "$total_reads" ]; then
@@ -68,7 +62,7 @@ fi
 reads_per_chunk=$(( (total_reads + parts - 1) / parts ))
 lines_per_chunk=$((reads_per_chunk * 4))
 
-# Unique temporary directory, safe when several samples run simultaneously.
+# Temporary chunks stay in /tmp, not on the input disk.
 tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/respi_trim.XXXXXX")"
 
 cleanup() {

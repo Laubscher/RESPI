@@ -56,5 +56,4 @@ fi
   "$prefix" \
   "$cpu" \
   "$virus" \
-  "$amplicon" \
-  2> "${prefix}.log"
+  "$amplicon" 

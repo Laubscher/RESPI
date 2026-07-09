@@ -1,30 +1,46 @@
-# 
+#!/usr/bin/env python3
 
+import os
 import sys
-sequencesDico=dict()
-fasta=open(str(sys.argv[1]), "r")
-for l in fasta:
-  if l[0]==">":
-    AC=l.rstrip().split(">")[1]
-    sequencesDico[AC]=""
-  else: 
-    sequencesDico[AC]+=l.rstrip()        
- 
-fasta.close()
 
 
+def read_fasta(path):
+    header = None
+    sequence = []
 
-for ac in sequencesDico:
-  seq= sequencesDico[ac]
-  try :
-    while seq[0]=="N":
-     seq= seq[1:-1]
-    while seq[-1]=="N":
-     seq= seq[0:-2]
-  
-    print(">"+ sys.argv[1].split(".")[0])  #va remplacé l'ac par nom du fichier càd prélévement + segment
-    print(seq)
-  
-  except :
-    pass
+    with open(path) as handle:
+        for line in handle:
+            line = line.strip()
 
+            if not line:
+                continue
+
+            if line.startswith(">"):
+                if header is not None:
+                    yield header, "".join(sequence)
+
+                header = line[1:]
+                sequence = []
+            else:
+                sequence.append(line)
+
+    if header is not None:
+        yield header, "".join(sequence)
+
+
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: cropN.py <input.fasta>")
+
+input_file = sys.argv[1]
+
+# Keep only the sample/segment filename in the FASTA header.
+# Example:
+# /path/output/test/test_A8.fst -> test_A8
+sequence_name = os.path.basename(input_file).rsplit(".", 1)[0]
+
+for _, sequence in read_fasta(input_file):
+    sequence = sequence.upper().strip("N")
+
+    if sequence:
+        print(f">{sequence_name}")
+        print(sequence)

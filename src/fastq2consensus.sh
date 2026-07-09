@@ -9,36 +9,60 @@ if [ "$#" -lt 3 ]; then
   exit 1
 fi
 
-prefix="$1"
+input_prefix="$1"
 cpu="$2"
 virus="$3"
 amplicon="${4:-true}"
 
-echo "Starting..."
-echo "logfile; Sample:${prefix}" > "${prefix}.log"
+input_dir="$(cd -- "$(dirname -- "$input_prefix")" && pwd)"
+sample="$(basename -- "$input_prefix")"
+input_fastq="${input_dir}/${sample}.fastq"
+
+if [ ! -f "$input_fastq" ]; then
+  echo "Error: input FASTQ not found: $input_fastq" >&2
+  exit 1
+fi
+
+output_root="${input_dir}/output"
+work_dir="${output_root}/${sample}"
+work_prefix="${work_dir}/${sample}"
+
+# A rerun of the same sample replaces its previous intermediate directory.
+rm -rf "$work_dir"
+mkdir -p "$work_dir"
+
+
+log_file="${work_prefix}.log"
+: > "$log_file"
+exec > >(tee -a "$log_file") 2>&1
+
+echo "Starting sample: $sample"
+echo "Working directory: $work_dir"
+echo "Virus: $virus"
+echo "CPUs: $cpu"
+echo "Amplicon trimming: $amplicon"
 
 bash "$SCRIPT_DIR/parallel_trim.sh" \
-  "$prefix" \
+  "$input_fastq" \
+  "$work_prefix" \
   "$cpu" \
   "$amplicon"
 
 echo "Map to reference..."
-echo "$virus"
-
-echo -e "Sample_ACCESSION\tGenome_positions\tDepth" > "${prefix}.depth"
+echo -e "Sample_ACCESSION\tGenome_positions\tDepth" > "${work_prefix}.depth"
 
 case "$virus" in
   FLUA)
-    bash "$SCRIPT_DIR/map2FLU.sh" "$prefix" "$cpu"
+    bash "$SCRIPT_DIR/map2FLU.sh" "$work_prefix" "$cpu"
     echo "Generate consensus..."
-    bash "$SCRIPT_DIR/sam2FLUAconsensus.sh" "$prefix"
+    bash "$SCRIPT_DIR/sam2FLUAconsensus.sh" "$work_prefix"
     segment_prefix="A"
     ;;
 
   FLUB)
-    bash "$SCRIPT_DIR/map2FLUB.sh" "$prefix" "$cpu"
+    bash "$SCRIPT_DIR/map2FLUB.sh" "$work_prefix" "$cpu"
     echo "Generate consensus..."
-    bash "$SCRIPT_DIR/sam2FLUBconsensus.sh" "$prefix"
+    bash "$SCRIPT_DIR/sam2FLUBconsensus.sh" "$work_prefix"
     segment_prefix="B"
     ;;
 
@@ -48,11 +72,12 @@ case "$virus" in
     ;;
 esac
 
-bash "$SCRIPT_DIR/map2FA.sh" "$prefix" "$cpu"
+# Final remapping against the selected segment consensuses.
+bash "$SCRIPT_DIR/map2FA.sh" "$work_prefix" "$cpu"
 
 echo "Prepare combined 8-segment coverage plot..."
 
-combined_coverage="${prefix}_coverage.tsv"
+combined_coverage="${work_prefix}_coverage.tsv"
 
 echo -e "Segment\tAccession\tGenome_positions\tDepth\tSegment_length" \
   > "$combined_coverage"
@@ -70,7 +95,7 @@ segment_names=(
 
 for segment_number in {1..8}; do
 
-  fasta="${prefix}_${segment_prefix}${segment_number}.fst"
+  fasta="${work_prefix}_${segment_prefix}${segment_number}.fst"
 
   if [ ! -s "$fasta" ]; then
     echo "Warning: missing consensus file for segment ${segment_number}: $fasta" >&2
@@ -96,8 +121,6 @@ for segment_number in {1..8}; do
     continue
   fi
 
-  # Keep only the selected reference accession for this segment.
-  # Add the segment name and its real sequence length.
   awk \
     -v segment="$segment_name" \
     -v accession="$accession" \
@@ -106,7 +129,7 @@ for segment_number in {1..8}; do
      $1 == accession {
        print segment, accession, $2, $3, seg_length
      }' \
-    "${prefix}.depth" \
+    "${work_prefix}.depth" \
     >> "$combined_coverage"
 
 done
@@ -116,9 +139,11 @@ if [ "$(wc -l < "$combined_coverage")" -gt 1 ]; then
   Rscript \
     "$SCRIPT_DIR/coverage.r" \
     "$combined_coverage" \
-    "${prefix}_coverage.pdf"
+    "${work_prefix}_coverage.pdf" \
+    "$sample"
 
-  echo "Coverage plot written: ${prefix}_coverage.pdf"
+  cp "${work_prefix}_coverage.pdf" "${input_dir}/${sample}_coverage.pdf"
+  echo "Coverage plot written: ${input_dir}/${sample}_coverage.pdf"
 
 else
 
@@ -126,18 +151,12 @@ else
 
 fi
 
-# Keep the final remapping coverage output if it is used elsewhere,
-# but do not generate one PDF per segment anymore.
-if [ -s "${prefix}_RE.fasta" ] && [ -s "${prefix}_RE.depth" ]; then
-
-  for ac in $(grep '^>' "${prefix}_RE.fasta" | cut -f2 -d ">"); do
-
-    echo -e "Sample_ACCESSION\tGenome_positions\tDepth" > "${ac}.depth"
-    grep "$ac" "${prefix}_RE.depth" >> "${ac}.depth" || true
-
-  done
-
+if [ ! -s "${work_prefix}_RE.fa" ]; then
+  echo "Error: final FASTA was not generated: ${work_prefix}_RE.fa" >&2
+  exit 1
 fi
 
-rm -f "${prefix}"*.fst
-rm -f "${prefix}"*.sam
+cp "${work_prefix}_RE.fa" "${input_dir}/${sample}_RE.fa"
+echo "Final FASTA written: ${input_dir}/${sample}_RE.fa"
+
+echo "All intermediate files kept in: $work_dir"
