@@ -1,37 +1,49 @@
 #!/bin/bash
-export PATH=/home/florian/PycharmProjects/RESPI_ONT/src:$PATH
-SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]:-$0}"; )" &> /dev/null && pwd 2> /dev/null; )";
 
-if [ -z "$*" ]; then
-  echo "Arguments are missing (mkCons-respi-2024 -h for help)"
-  exit 0
-fi
+set -euo pipefail
 
-if [ -z "$2" ]; then
-CPU=$(nproc)
-else
-CPU=$2
-fi
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 
+usage() {
+  echo "Usage: mkCons-respi-ONT -v FLUA|FLUB <fastq_prefix> [cpu] [amplicon:true|false]"
+  echo "Example: mkCons-respi-ONT -v FLUA sample01 10 true"
+}
+
+virus=""
 while getopts ":hv:" opt; do
-	case $opt in
-                 h)
-                       echo "Usage : mkCons-respi-2024 -options(-h display this help, -v \"viruses\" FLUA) [fastqPrefix] [nb of cpu]"
-                       exit 0
-                       ;;
-                 v)
-                      echo  "Virus : $OPTARG"
-                      virus=$OPTARG
-                      shift $((OPTIND-1))
-                      ;;
-		\?)
-			echo "Unknown option $OPTARG" >&2
-			;;
-	esac
+  case "$opt" in
+    h)
+      usage
+      exit 0
+      ;;
+    v)
+      virus="$OPTARG"
+      ;;
+    \?)
+      echo "Unknown option: -$OPTARG" >&2
+      usage
+      exit 1
+      ;;
+    :)
+      echo "Option -$OPTARG requires an argument." >&2
+      exit 1
+      ;;
+  esac
 done
+shift $((OPTIND - 1))
 
-# main
+if [ -z "$virus" ] || [ "$#" -lt 1 ]; then
+  usage
+  exit 1
+fi
 
-$SCRIPT_DIR/fastq2consensus.sh $1 $CPU $virus $4 2>"$1".log
+prefix="$1"
+cpu="${2:-$(nproc)}"
+amplicon="${3:-true}"
 
-exit 0
+if [ "$virus" != "FLUA" ] && [ "$virus" != "FLUB" ]; then
+  echo "Error: this ONT branch currently supports FLUA and FLUB only." >&2
+  exit 1
+fi
+
+"$SCRIPT_DIR/fastq2consensus.sh" "$prefix" "$cpu" "$virus" "$amplicon" 2> "${prefix}.log"

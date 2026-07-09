@@ -1,120 +1,68 @@
 #!/bin/bash
 
-echo "Starting.."
+set -euo pipefail
 
-SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]:-$0}"; )" &> /dev/null && pwd 2> /dev/null; )";
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 
-echo "logfile; Sample:$1" > $1.log
+prefix="$1"
+cpu="$2"
+virus="$3"
+amplicon="${4:-true}"
 
-virus=$3
+echo "Starting..."
+echo "logfile; Sample:${prefix}" > "${prefix}.log"
 
-#if [ $4 != "skip" ] 
-  #then 
-#bash getReads.sh $1 $2 ; 
+bash "$SCRIPT_DIR/getReads.sh" "$prefix" "$cpu" "$amplicon"
 
+echo "Map to reference..."
+echo "$virus"
+echo -e "Sample_ACCESSION\tGenome_positions\tDepth" > "${prefix}.depth"
 
-#cleaning 1
+case "$virus" in
+  FLUA)
+    bash "$SCRIPT_DIR/map2FLU.sh" "$prefix" "$cpu"
+    echo "Generate consensus..."
+    bash "$SCRIPT_DIR/sam2FLUAconsensus.sh" "$prefix"
+    ;;
+  FLUB)
+    bash "$SCRIPT_DIR/map2FLUB.sh" "$prefix" "$cpu"
+    echo "Generate consensus..."
+    bash "$SCRIPT_DIR/sam2FLUBconsensus.sh" "$prefix"
+    ;;
+  *)
+    echo "Unsupported virus in ONT flu branch: $virus" >&2
+    exit 1
+    ;;
+esac
 
-echo "Map to reference.."
+bash "$SCRIPT_DIR/map2FA.sh" "$prefix" "$cpu"
 
-echo $virus
+echo "Generate coverage plots..."
+for fasta in "${prefix}"*.fst; do
+  [ -e "$fasta" ] || continue
+  seg_prefix="${fasta%%.*}"
+  ac="$(grep ">" "$fasta" | cut -f2 -d ">")"
+  echo -n "$seg_prefix $ac "
+  echo -n "$(( $(grep -c "$ac" "${seg_prefix}.sam" || true) - 2 ))"
 
-if [ $virus == "OC43" ]
-  then bash map2OC43.sh $1
-  fi
-if [ $virus == "NL63" ]
-  then bash map2NL63.sh $1
-  fi
-if [ $virus == "229E" ]
-  then bash map2229E.sh $1
-  fi
-if [ $virus == "HKU1" ]
-  then bash map2HKU1.sh $1
-  fi
-if [ $virus == "HPIV3" ]
-  then bash map2HPIV3.sh $1
-  fi
-if [ $virus == "HAdV-B" ]
-  then bash map2HAdV-B.sh $1
-  fi
-if [ $virus == "RhinoC" ]
-  then bash map2RhinoC.sh $1
-  fi
-if [ $virus == "RSV" ]
-  then bash map2RSV.sh $1
-  fi
-if [ $virus == "CMV" ]
-  then bash map2CMV.sh $1
-  fi
-if [ $virus == "HHV6a" ]
-  then bash mapHHV6a.sh $1
-  fi
-if [ $virus == "HHV6b" ]
-  then bash mapHHV6b.sh $1
-  fi
+  echo -e "Sample_ACCESSION\tGenome_positions\tDepth" > "${ac}.depth"
+  grep "$ac" "${prefix}.depth" >> "${ac}.depth" || true
+  Rscript "$SCRIPT_DIR/coverage.r" "${ac}.depth"
+  mv Rplots.pdf "${ac}.pdf"
+  echo " $(python3 "$SCRIPT_DIR/depth.py" "${ac}.depth")"
+done
 
+rm -f "${prefix}"*.fst
 
-echo "Sample_ACCESSION	Genome_positions	Depth" > $1.depth
+for ac in $(grep ">" "${prefix}_RE.fasta" | cut -f2 -d ">"); do
+  echo -n "$prefix $ac "
+  echo -n "$(( $(grep -c "$ac" "${prefix}_RE.sam" || true) - 2 ))"
 
-if [ $virus == "FLUA" ]
-  then bash $SCRIPT_DIR/map2FLU.sh $1
-  echo "Generate consensus.."
-  bash $SCRIPT_DIR/sam2FLUAconsensus.sh $1
-elif [ $virus == "FLUB" ]
-  then bash $SCRIPT_DIR/map2FLUB.sh $1
-  echo "Generate consensus.."
-  bash $SCRIPT_DIR/sam2FLUBconsensus.sh $1
-else
-  echo "Generate consensus.."
-   
-  bash $SCRIPT_DIR/2consensus.sh $1
-  fi
+  echo -e "Sample_ACCESSION\tGenome_positions\tDepth" > "${ac}.depth"
+  grep "$ac" "${prefix}_RE.depth" >> "${ac}.depth" || true
+  Rscript "$SCRIPT_DIR/coverage.r" "${ac}.depth"
+  mv Rplots.pdf "${ac}_RE.pdf"
+  echo " $(python3 "$SCRIPT_DIR/depth.py" "${ac}.depth")"
+done
 
-#cleaning 2
-
-bash $SCRIPT_DIR/map2FA.sh $(echo $1)
-
-#rm $1.sam $1_tr.fastq $1_q10_07_m10.qual.txt #$1_Q.sam
-
-echo "Generate coverage plot.."
-echo "Sample AC Reads Median_Depth"
-for fasta in $(ls $1*.fst);
- do prefix=$(echo $fasta | cut -f1 -d ".");
- AC=$(grep ">" $fasta | cut -f2 -d ">");
- echo -n $prefix" "; 
- echo -n $AC" "$(( $(grep $AC $prefix.sam | wc -l ) - 2 ));
- 
- echo "Sample_ACCESSION	Genome_positions	Depth" > $AC.depth; 
- grep $AC $1.depth >> $AC.depth ;
- coverage.r $AC.depth;
- mv Rplots.pdf $AC.pdf ;
- echo " " $(python $SCRIPT_DIR/depth.py $AC.depth) ;done
-
-#coverage.r $1.depth
-
-#calcul depth
-
-#cleaning 3
-
-rm $1*.fst
-
-
-#same on the remaping 
-
-echo "Generate coverage plot.."
-
-
-for ac in $(grep ">" $(echo $1)_RE.fasta | cut -f2 -d ">");
-  do echo -n $(echo $1)" "; 
-  echo -n $ac" "$(( $(grep $ac $(echo $1)_RE.sam | wc -l ) - 2 ));
- 
-  echo "Sample_ACCESSION	Genome_positions	Depth" > $ac.depth; 
-  grep $ac $1_RE.depth >> $ac.depth ;
-  coverage.r $ac.depth;
-  mv Rplots.pdf $(echo $ac)_RE.pdf ;
-  echo -n " " ; echo " " $(python $SCRIPT_DIR/depth.py $ac.depth) ;done
-
-
-rm $(echo $1)*.sam
-
-
+rm -f "${prefix}"*.sam

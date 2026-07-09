@@ -1,30 +1,27 @@
 #!/bin/bash
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" &> /dev/null && pwd)"
+set -euo pipefail
 
-echo "Remove adapters"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 
+prefix="$1"
+amplicon="${3:-true}"
+
+echo "Remove ONT adapters"
 python3 "$SCRIPT_DIR/../porexop/porechop-runner.py" \
-  -i "$1.fastq" \
-  -o "$1_tr1.fastq"
+  -i "${prefix}.fastq" \
+  -o "${prefix}_tr1.fastq"
 
-AMPLICON="$3"
-
-if [ "$AMPLICON" = "true" ]; then
-
-  echo "Remove amplicon primers"
-
+if [ "$amplicon" = "true" ]; then
+  echo "Remove influenza A/B amplification primers"
   python3 "$SCRIPT_DIR/../porexop/porechop-runner-flu.py" \
     --force_all_adapters \
     --end_size 50 \
     --no_split \
-    -i "$1_tr1.fastq" \
-    -o "$1_tr.fastq"
-
+    -i "${prefix}_tr1.fastq" \
+    -o "${prefix}_tr.fastq"
+  rm -f "${prefix}_tr1.fastq"
 else
-
-  echo "Metagenomic mode"
-
-  mv "$1_tr1.fastq" "$1_tr.fastq"
-
+  echo "Metagenomic mode: no influenza-primer trimming"
+  mv "${prefix}_tr1.fastq" "${prefix}_tr.fastq"
 fi
