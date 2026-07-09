@@ -6,30 +6,36 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 
 usage() {
   echo "Usage: mkCons-respi-ONT -v FLUA|FLUB <fastq_prefix> [cpu] [amplicon:true|false]"
-  echo "Example: mkCons-respi-ONT -v FLUA sample01 10 true"
+  echo "Example: mkCons-respi-ONT -v FLUA sample01 10"
+  echo "Example metagenomic mode: mkCons-respi-ONT -v FLUA sample01 10 false"
 }
 
 virus=""
+
 while getopts ":hv:" opt; do
   case "$opt" in
     h)
       usage
       exit 0
       ;;
+
     v)
       virus="$OPTARG"
       ;;
+
     \?)
       echo "Unknown option: -$OPTARG" >&2
       usage
       exit 1
       ;;
+
     :)
       echo "Option -$OPTARG requires an argument." >&2
       exit 1
       ;;
   esac
 done
+
 shift $((OPTIND - 1))
 
 if [ -z "$virus" ] || [ "$#" -lt 1 ]; then
@@ -46,4 +52,9 @@ if [ "$virus" != "FLUA" ] && [ "$virus" != "FLUB" ]; then
   exit 1
 fi
 
-"$SCRIPT_DIR/fastq2consensus.sh" "$prefix" "$cpu" "$virus" "$amplicon" 2> "${prefix}.log"
+"$SCRIPT_DIR/fastq2consensus.sh" \
+  "$prefix" \
+  "$cpu" \
+  "$virus" \
+  "$amplicon" \
+  2> "${prefix}.log"
