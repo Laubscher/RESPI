@@ -32,14 +32,14 @@
 
   SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]:-$0}"; )" &> /dev/null && pwd 2> /dev/null; )";
   
-  cat $SCRIPT_DIR/../db/dataBaseFLU2025_V1/A_segment1.fst | grep ">" | cut -f2 -d ">" >> A_segment1.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2025_V1/A_segment2.fst | grep ">" | cut -f2 -d ">" >> A_segment2.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2025_V1/A_segment3.fst | grep ">" | cut -f2 -d ">" >> A_segment3.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2025_V1/A_segment4.fst | grep ">" | cut -f2 -d ">" >> A_segment4.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2025_V1/A_segment5.fst | grep ">" | cut -f2 -d ">" >> A_segment5.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2025_V1/A_segment6.fst | grep ">" | cut -f2 -d ">" >> A_segment6.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2025_V1/A_segment7.fst | grep ">" | cut -f2 -d ">" >> A_segment7.AC
-  cat $SCRIPT_DIR/../db/dataBaseFLU2025_V1/A_segment8.fst | grep ">" | cut -f2 -d ">" >> A_segment8.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/A_segment1.fst | grep ">" | cut -f2 -d ">" >> A_segment1.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/A_segment2.fst | grep ">" | cut -f2 -d ">" >> A_segment2.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/A_segment3.fst | grep ">" | cut -f2 -d ">" >> A_segment3.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/A_segment4.fst | grep ">" | cut -f2 -d ">" >> A_segment4.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/A_segment5.fst | grep ">" | cut -f2 -d ">" >> A_segment5.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/A_segment6.fst | grep ">" | cut -f2 -d ">" >> A_segment6.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/A_segment7.fst | grep ">" | cut -f2 -d ">" >> A_segment7.AC
+  cat $SCRIPT_DIR/../db/dataBaseFLU2026_V1/A_segment8.fst | grep ">" | cut -f2 -d ">" >> A_segment8.AC
 
   python $SCRIPT_DIR/bam2consensus.py $(echo $1)_A1 A_segment1.AC 3000
   python $SCRIPT_DIR/bam2consensus.py $(echo $1)_A2 A_segment2.AC 3000

@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 prefix="$1"
 cpu="${2:-10}"
 reads="${prefix}_tr.fastq"
-db="$SCRIPT_DIR/../db/dataBaseFLU2025_V1"
+db="$SCRIPT_DIR/../db/dataBaseFLU2026_V1"
 
 for segment in {1..8}; do
   minimap2 -t "$cpu" -ax map-ont \
