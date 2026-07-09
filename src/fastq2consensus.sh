@@ -57,17 +57,17 @@ if [ $virus == "HHV6b" ]
 echo "Sample_ACCESSION	Genome_positions	Depth" > $1.depth
 
 if [ $virus == "FLUA" ]
-  then bash map2FLU.sh $1
+  then bash $SCRIPT_DIR/map2FLU.sh $1
   echo "Generate consensus.."
-  bash sam2FLUAconsensus.sh $1
+  bash $SCRIPT_DIR/sam2FLUAconsensus.sh $1
 elif [ $virus == "FLUB" ]
-  then bash map2FLUB.sh $1
+  then bash $SCRIPT_DIR/map2FLUB.sh $1
   echo "Generate consensus.."
-  bash sam2FLUBconsensus.sh $1
+  bash $SCRIPT_DIR/sam2FLUBconsensus.sh $1
 else
   echo "Generate consensus.."
    
-  bash 2consensus.sh $1
+  bash $SCRIPT_DIR/2consensus.sh $1
   fi
 
 #cleaning 2

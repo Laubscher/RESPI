@@ -1,5 +1,6 @@
 #!/bin/bash
-export PATH=/home/florian/PycharmProjects/RESPI/src:$PATH
+export PATH=/home/florian/PycharmProjects/RESPI_ONT/src:$PATH
+SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]:-$0}"; )" &> /dev/null && pwd 2> /dev/null; )";
 
 if [ -z "$*" ]; then
   echo "Arguments are missing (mkCons-respi-2024 -h for help)"
@@ -31,6 +32,6 @@ done
 
 # main
 
-fastq2consensus.sh $1 $CPU $virus $4 2>"$1".log
+$SCRIPT_DIR/fastq2consensus.sh $1 $CPU $virus $4 2>"$1".log
 
 exit 0

@@ -9,6 +9,26 @@
 
   maxLen=$(grep "^@SQ" $1.sam | cut -f3 -d ":" | cut -f1  | sort -n -r | head -1)   # on récupère la longueur max
 
+
+  samtools sort $(echo $1)_RE.sam -o $(echo $1)_RE.sorted1.bam
+
+
+
+
+
+  samtools index $(echo $1)_RE.sorted1.bam
+
+
+
+
+  samtools view -bq 40 $(echo $1)_RE.sorted1.bam > $(echo $1)_RE.filtered2.bam
+
+
+#version samtools ?
+
+
+  samtools view -e 'length(seq)>1000' -O BAM -o $(echo $1)_RE.filtered.bam $(echo $1)_RE.filtered2.bam
+
   samtools sort $1.sam -o $1.sorted.bam
 
   samtools index $1.sorted.bam

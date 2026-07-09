@@ -1,7 +1,7 @@
 #!/bin/bash
 #argument [1] = prfix, [2] = ref
 bam_fname=$1".sorted.bam"
-ac_threshold=6
+ac_threshold=$3
 af_threshold=0.6
 
 >$1.fasta

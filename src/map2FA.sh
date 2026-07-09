@@ -2,7 +2,11 @@
 
 SCRIPT_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]:-$0}"; )" &> /dev/null && pwd 2> /dev/null; )";
 
-minimap2 -ax sr $1.fa $1_R1_001.fastq $1_R2_001.fastq > $(echo $1)_RE.sam   # REmapping
+CPU=10
+
+THRESHOLD=10  #minimum depth for final consensus
+
+minimap2 -t $CPU -ax map-ont $1.fa $1.fastq  > $(echo $1)_RE.sam   # REmapping
 
   grep ">" $1.fa | cut -f2 -d ">" > $(echo $1)_RE.AC
 
@@ -12,15 +16,35 @@ minimap2 -ax sr $1.fa $1_R1_001.fastq $1_R2_001.fastq > $(echo $1)_RE.sam   # RE
 
   maxLen=$(( $maxLen + 100 ))
 
-  samtools sort $(echo $1)_RE.sam -o $(echo $1)_RE.sorted.bam
+
+  samtools sort $(echo $1)_RE.sam -o $(echo $1)_RE.sorted1.bam
+
+
+
+
+  echo "test"
+
+  samtools index $(echo $1)_RE.sorted1.bam
+
+
+  #samtools view -bq 40 $(echo $1)_RE.sorted1.bam > $(echo $1)_RE.sorted.bam
+
+  samtools view -bq 40 $(echo $1)_RE.sorted1.bam > $(echo $1)_RE.filtered2.bam
+
+
+#version samtools ?
+
+
+  /usr/local/bin/samtools view -e 'length(seq)>800' -O BAM -o $(echo $1)_RE.filtered.bam $(echo $1)_RE.filtered2.bam
+
+  samtools sort $(echo $1)_RE.filtered.bam -o $(echo $1)_RE.sorted.bam
+
 
   samtools index $(echo $1)_RE.sorted.bam
 
   samtools depth $(echo $1)_RE.sorted.bam >> $(echo $1)_RE.depth
 
-  #python $SCRIPT_DIR/bam2consensusdebug.py $(echo $1)_RE $(echo $1)_RE.AC $maxLen #On pourait avoir en fichier avec toute les longueurs en miroir à .AC pour être plus "opti" (faudrait modif bam2consensus pour le prendre comme argument)
-
-  bash bam2consensusIVA.sh $(echo $1)_RE $(echo $1)_RE.AC
+  bash $SCRIPT_DIR/bam2consensusIVA.sh $(echo $1)_RE $(echo $1)_RE.AC $CPU $THRESHOLD
 
  
   #python $SCRIPT_DIR/getBestAss.py $(echo $1).fasta > $(echo $1).fst
