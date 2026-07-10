@@ -75,9 +75,12 @@ esac
 # Final remapping against the selected segment consensuses.
 bash "$SCRIPT_DIR/map2FA.sh" "$work_prefix" "$cpu"
 
-echo "Prepare combined 8-segment coverage plot..."
+
+echo "Prepare combined 8-segment coverage plot from reads used for consensus..."
 
 combined_coverage="${work_prefix}_coverage.tsv"
+final_bam="${work_prefix}_RE.sorted.bam"
+final_depth="${work_prefix}_RE.depth"
 
 echo -e "Segment\tAccession\tGenome_positions\tDepth\tSegment_length" \
   > "$combined_coverage"
@@ -93,46 +96,58 @@ segment_names=(
   "NS"
 )
 
-for segment_number in {1..8}; do
+if [ ! -s "$final_bam" ]; then
+  echo "Warning: final filtered BAM not found: $final_bam" >&2
+else
 
-  fasta="${work_prefix}_${segment_prefix}${segment_number}.fst"
+  mapfile -t references < <(
+    samtools view -H "$final_bam" \
+      | awk -F '\t' '
+          $1 == "@SQ" {
+            name = ""
+            len = ""
 
-  if [ ! -s "$fasta" ]; then
-    echo "Warning: missing consensus file for segment ${segment_number}: $fasta" >&2
-    continue
-  fi
+            for (i = 2; i <= NF; i++) {
+              if ($i ~ /^SN:/) {
+                name = substr($i, 4)
+              }
 
-  segment_name="${segment_names[$((segment_number - 1))]}"
+              if ($i ~ /^LN:/) {
+                len = substr($i, 4)
+              }
+            }
 
-  accession="$(
-    grep -m1 '^>' "$fasta" \
-      | sed 's/^>//' \
-      | awk '{print $1}'
-  )"
+            if (name != "" && len != "") {
+              print name "\t" len
+            }
+          }
+        '
+  )
 
-  segment_length="$(
-    grep -v '^>' "$fasta" \
-      | tr -d '[:space:]' \
-      | wc -c
-  )"
+  for i in "${!references[@]}"; do
 
-  if [ -z "$accession" ] || [ "$segment_length" -le 0 ]; then
-    echo "Warning: invalid consensus for segment ${segment_number}: $fasta" >&2
-    continue
-  fi
+    if [ "$i" -ge 8 ]; then
+      break
+    fi
 
-  awk \
-    -v segment="$segment_name" \
-    -v accession="$accession" \
-    -v seg_length="$segment_length" \
-    'BEGIN {OFS="\t"}
-     $1 == accession {
-       print segment, accession, $2, $3, seg_length
-     }' \
-    "${work_prefix}.depth" \
-    >> "$combined_coverage"
+    accession="$(printf '%s\n' "${references[$i]}" | cut -f1)"
+    segment_length="$(printf '%s\n' "${references[$i]}" | cut -f2)"
+    segment_name="${segment_names[$i]}"
 
-done
+    awk \
+      -v segment="$segment_name" \
+      -v accession="$accession" \
+      -v seg_length="$segment_length" \
+      'BEGIN {OFS="\t"}
+       $1 == accession {
+         print segment, accession, $2, $3, seg_length
+       }' \
+      "$final_depth" \
+      >> "$combined_coverage"
+
+  done
+
+fi
 
 if [ "$(wc -l < "$combined_coverage")" -gt 1 ]; then
 
