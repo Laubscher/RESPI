@@ -16,16 +16,5 @@ db="$SCRIPT_DIR/../db/databaseRSV2026_V1"
 reference="$db/RSV.fst"
 
 rm -f "${prefix}.fa"
-
-bash "$SCRIPT_DIR/map_initial.sh" \
-  "$prefix" \
-  "$cpu" \
-  "$r1" \
-  "$r2" \
-  "$reference" \
-  "RSV"
-
-bash "$SCRIPT_DIR/refine_mapping.sh" \
-  "${prefix}_RSV" \
-  "${prefix##*/}_RSV" \
-  overwrite
+bash "$SCRIPT_DIR/map_initial.sh" "$prefix" "$cpu" "$r1" "$r2" "$reference" RSV
+bash "$SCRIPT_DIR/refine_mapping.sh" "${prefix}_RSV" "${prefix##*/}_RSV" overwrite
