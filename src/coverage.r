@@ -27,7 +27,7 @@ cov <- read_tsv(
   )
 )
 
-segment_order <- c("PB2", "PB1", "PA", "HA", "NP", "NA", "M", "NS")
+segment_order <- unique(cov$Segment)
 
 cov$Segment <- factor(
   cov$Segment,

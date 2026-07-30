@@ -24,7 +24,7 @@ for contig in "${contigs[@]}"; do
   contig_bam="$tmp_dir/${safe_contig}.bam"
   ivar_prefix="$tmp_dir/${safe_contig}"
   samtools view -b -o "$contig_bam" "$bam" "$contig"
-  samtools mpileup -aa -A -d 0 -Q 0 "$contig_bam" | ivar consensus -p "$ivar_prefix" -q "$base_quality" -t "$af_threshold" -c "$indel_threshold" -m "$min_depth" -n N
+  samtools mpileup -aa -A -B -d 0 -Q 0 "$contig_bam" | ivar consensus -p "$ivar_prefix" -q "$base_quality" -t "$af_threshold" -c "$indel_threshold" -m "$min_depth" -n N
   if [ "$header_mode" = "original" ]; then
     header="$contig"
   elif [ "$header_mode" = "filename" ]; then

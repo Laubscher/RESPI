@@ -15,7 +15,7 @@ Default consensus parameters:
 - final minimum base quality: 20
 - initial minimum depth: 1
 - final minimum depth: supplied with -d, default 10
-- final MAPQ filter: 20
+- final MAPQ filter: 0
 
 Environment overrides:
 - RESPI_ILLUMINA_AF
