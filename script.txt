@@ -1,2 +1,0 @@
-for i in $(ls *.fastq | cut -d"_" -f1 | sort | uniq); do bash RESPI/src/mkCons-respi-2024 -v FLUA $i 4; done
-for i in $(ls *.fastq | cut -d"_" -f1 | sort | uniq); do bash RESPI/src/mkCons-respi-2024 -v FLUB $i 4; done

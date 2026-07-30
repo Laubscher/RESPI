@@ -1,3 +1,0 @@
-remove KU323242 because end of segement 1 (swine true sequence? but leads to artefact consensus)
-KM368312 segment 3 same
-GU271950 seg4 pout de seg 7
