@@ -13,7 +13,7 @@ cpu="$2"
 r1="$3"
 r2="$4"
 min_depth="$5"
-mapq="${RESPI_ILLUMINA_MAPQ:-20}"
+mapq="${RESPI_ILLUMINA_MAPQ:-0}"
 
 minimap2 -t "$cpu" -ax sr --secondary=no "${prefix}.fa" "$r1" "$r2" | samtools sort -@ "$cpu" -o "${prefix}_RE.sorted1.bam" -
 samtools index "${prefix}_RE.sorted1.bam"
