@@ -5,7 +5,7 @@ Current assumptions:
 - preferred names are <prefix>_R1_001.fastq.gz and <prefix>_R2_001.fastq.gz
 - fallback names with _R1/_R2 and .fastq, .fq.gz or .fq are also accepted
 - minimap2 preset: sr
-- first mapping generates one permissive consensus for each database reference
+- the first mapping uses only the database of the selected virus and generates one permissive consensus per reference
 - the consensus with the most non-N bases is retained as refined reference
 - second mapping uses --secondary=no and generates the final iVar consensus
 
