@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+usage() {
+  cat <<USAGE
+Usage:
+  mkCons-respi-illumina -v <FLUA|FLUB|229E|NL63|OC43|HKU1|RSV> [-t cpu] [-d min_depth] <sample_prefix>
+
+Expected input files (preferred Illumina naming):
+  <sample_prefix>_R1_001.fastq.gz and <sample_prefix>_R2_001.fastq.gz
+
+Also accepted:
+  <sample_prefix>_R1.fastq.gz and <sample_prefix>_R2.fastq.gz
+  as well as .fastq, .fq.gz and .fq variants
+
+Example:
+  mkCons-respi-illumina -v OC43 -t 10 -d 10 sample_01
+USAGE
+}
+
+virus=""
+cpu=10
+min_depth=10
+trim=false
+
+while getopts ":v:t:d:h" opt; do
+  case "$opt" in
+    v) virus="$OPTARG" ;;
+    t) cpu="$OPTARG" ;;
+    d) min_depth="$OPTARG" ;;
+    h) usage; exit 0 ;;
+    :) echo "Error: option -$OPTARG requires an argument" >&2; exit 1 ;;
+    \?) echo "Error: unknown option -$OPTARG" >&2; usage >&2; exit 1 ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+[ "$#" -eq 1 ] || { usage >&2; exit 1; }
+[ -n "$virus" ] || { echo "Error: -v is required" >&2; exit 1; }
+
+prefix="$1"
+
+bash "$SCRIPT_DIR/fastq2consensus-illumina.sh" "$prefix" "$cpu" "$virus" "$min_depth" "$trim"
