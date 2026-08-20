@@ -7,17 +7,14 @@ prefix="$1"
 cpu="${2:-10}"
 threshold=10
 
-minimap2 -t "$cpu" -ax map-ont \
-  "${prefix}.fa" \
-  "${prefix}_tr.fastq" \
-  > "${prefix}_RE.sam"
+minimap2 -t "$cpu" -ax map-ont --secondary=no "${prefix}.fa" "${prefix}_tr.fastq" > "${prefix}_RE.sam"
 
 grep ">" "${prefix}.fa" | cut -f2 -d ">" > "${prefix}_RE.AC"
 
 samtools sort "${prefix}_RE.sam" -o "${prefix}_RE.sorted1.bam"
 samtools index "${prefix}_RE.sorted1.bam"
 samtools view -bq 40 "${prefix}_RE.sorted1.bam" > "${prefix}_RE.filtered2.bam"
-samtools view -h -e 'qlen-sclen>=500' "${prefix}_RE.filtered2.bam" | awk -v max_del=1000 '
+samtools view -h -e 'qlen-sclen>=500 && sclen<1' "${prefix}_RE.filtered2.bam" | awk -v max_del=1000 '
 BEGIN {
   OFS="\t"
 }
@@ -49,14 +46,11 @@ $1 ~ /^@/ {
   }
 }' \
 | samtools view -O BAM -o "${prefix}_RE.filtered.bam" -
+
 samtools sort "${prefix}_RE.filtered.bam" -o "${prefix}_RE.sorted.bam"
 samtools index "${prefix}_RE.sorted.bam"
 samtools depth -aa "${prefix}_RE.sorted.bam" > "${prefix}_RE.depth"
 
-bash "$SCRIPT_DIR/bam2consensusIVA.sh" \
-  "${prefix}_RE" \
-  "${prefix}_RE.AC" \
-  "$cpu" \
-  "$threshold"
+bash "$SCRIPT_DIR/bam2consensusIVA.sh" "${prefix}_RE" "${prefix}_RE.AC" "$cpu" "$threshold"
 
 python3 "$SCRIPT_DIR/cropN2.py" "${prefix}_RE.fasta" > "${prefix}_RE.fa"
